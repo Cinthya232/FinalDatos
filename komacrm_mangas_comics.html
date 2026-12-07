@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KomaCRM — Gestión Editorial de Mangas y Cómics</title>
+  <style>
+    :root {
+      --bg-app: #0f1117;
+      --bg-sidebar: #161922;
+      --bg-card: #1c202b;
+      --bg-card-hover: #232836;
+      --bg-input: #13161f;
+      --border: #2b3142;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --accent-soft: rgba(225, 29, 72, 0.14);
+      --secondary: #3b82f6;
+      --secondary-soft: rgba(59, 130, 246, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.14);
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-app); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3e475e; }
+
+    /* UTILIDADES */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .text-sm { font-size: 0.875rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-muted { color: var(--text-muted); }
+    .font-bold { font-weight: 700; }
+
+    /* BOTONES */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: #4b5563;
+      background: #2b3142;
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+    .btn-success:hover:not(:disabled) {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-sm {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    /* INPUTS Y SELECTS */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.9rem;
+    }
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .form-control {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-info { background: var(--secondary-soft); color: var(--secondary); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-neutral { background: rgba(148, 163, 184, 0.15); color: var(--text-muted); }
+
+    /* ================= PANTALLA LOGIN ================= */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(225, 29, 72, 0.16), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(59, 130, 246, 0.14), transparent 35%),
+        var(--bg-app);
+    }
+    .login-container {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .login-info {
+      padding: 2.25rem;
+      background: linear-gradient(160deg, #1b1f2c 0%, #13161f 100%);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.45);
+    }
+    .demo-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    .demo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .demo-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateX(3px);
+    }
+    .demo-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.3rem;
+    }
+    .demo-creds {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      padding: 0.3rem 0.55rem;
+      border-radius: 6px;
+      margin-top: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+    }
+    .login-form-box {
+      padding: 2.5rem 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .login-error {
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 1rem;
+    }
+
+    /* ================= LAYOUT PRINCIPAL CRM ================= */
+    #app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-header {
+      padding: 1.25rem 1.35rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sidebar-user {
+      padding: 1rem 1.35rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 1rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      overflow-y: auto;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 9px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.3);
+    }
+    .sidebar-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .main-wrapper {
+      flex: 1;
+      margin-left: 260px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 64px;
+      background: rgba(22, 25, 34, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .content-area {
+      padding: 1.75rem;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* CARDS Y GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .kpi-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin: 0.35rem 0;
+    }
+
+    /* FILTROS Y TABLAS */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .toolbar-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      flex: 1;
+    }
+    .search-input {
+      max-width: 300px;
+      min-width: 200px;
+    }
+    .filter-select {
+      width: auto;
+      min-width: 165px;
+    }
+    .table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+    th {
+      background: rgba(15, 17, 23, 0.55);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    /* TIMELINE DE SEGUIMIENTO */
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin: 1.25rem 0 0.5rem;
+      padding: 0 0.5rem;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 13px;
+      left: 24px;
+      right: 24px;
+      height: 3px;
+      background: var(--border);
+      z-index: 1;
+    }
+    .timeline-step {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      text-align: center;
+      width: 25%;
+    }
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-input);
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .timeline-step.done .step-dot {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .timeline-step.current .step-dot {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    /* BARRAS DE GRÁFICO CSS */
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 90px;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+    .bar-track {
+      height: 12px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #fb7185);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+    .modal-card {
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    /* TOAST NOTIFICATIONS */
+    #toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 100;
+    }
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      color: var(--text-main);
+      padding: 0.8rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: var(--shadow);
+      animation: slideIn 0.22s ease;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+    @keyframes slideIn {
+      from { transform: translateX(30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 860px) {
+      .login-container { grid-template-columns: 1fr; }
+      .login-info { border-right: none; border-bottom: 1px solid var(--border); }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+      .mobile-menu-btn { display: inline-flex; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 110px 1fr 75px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PANTALLA DE INICIO DE SESIÓN ================= -->
+  <section id="login-screen">
+    <div class="login-container">
+      <div class="login-info">
+        <div>
+          <div class="brand-logo">
+            <div class="brand-icon">K</div>
+            <span>KomaCRM <span class="badge badge-info" style="margin-left:4px;">Mangas & Cómics</span></span>
+          </div>
+          <p class="text-muted text-sm mt-2">
+            Plataforma integral de gestión editorial, pedidos, clientes e inventario. Selecciona una cuenta de demostración para autocompletar credenciales o ingrésalas manualmente.
+          </p>
+
+          <div class="demo-cards">
+            <div class="demo-card" onclick="fillDemoCredentials('usuario@komacrm.com', 'user123', 'usuario')">
+              <div class="demo-card-header">
+                <span class="font-bold text-sm">Acceso: Usuario (Cliente)</span>
+                <span class="badge badge-info">Solo lectura / Perfil</span>
+              </div>
+              <p class="text-xs text-muted">Perfil propio, historial de pedidos, lista de deseos y rastreo de envíos.</p>
+              <div class="demo-creds">
+                <span>usuario@komacrm.com</span>
+                <span>Pass: user123</span>
+              </div>
+            </div>
+
+            <div class="demo-card" onclick="fillDemoCredentials('super@komacrm.com', 'super123', 'superusuario')">
+              <div class="demo-card-header">
+                <span class="font-bold text-sm">Acceso: Super Usuario (Operaciones)</span>
+                <span class="badge badge-warning">Pedidos / Clientes</span>
+              </div>
+              <p class="text-xs text-muted">Gestión de pedidos, devoluciones, edición de clientes y consulta de inventario.</p>
+              <div class="demo-creds">
+                <span>super@komacrm.com</span>
+                <span>Pass: super123</span>
+              </div>
+            </div>
+
+            <div class="demo-card" onclick="fillDemoCredentials('admin@komacrm.com', 'admin123', 'administrador')">
+              <div class="demo-card-header">
+                <span class="font-bold text-sm">Acceso: Administrador (Control Total)</span>
+                <span class="badge badge-purple">Full Access</span>
+              </div>
+              <p class="text-xs text-muted">CRUD completo de catálogo, administración de usuarios/roles y reportes de ventas.</p>
+              <div class="demo-creds">
+                <span>admin@komacrm.com</span>
+                <span>Pass: admin123</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-muted mt-4">Prototipo autocontenido con control de permisos en interfaz y lógica de negocio.</p>
+      </div>
+
+      <div class="login-form-box">
+        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.35rem;">Iniciar Sesión</h2>
+        <p class="text-sm text-muted mb-4">Identifica tu nivel de acceso para entrar al panel correspondiente.</p>
+
+        <div id="login-error" class="login-error hidden"></div>
+
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label" for="login-role">Tipo de Acceso (Rol)</label>
+            <select id="login-role" class="form-control" required>
+              <option value="usuario">Usuario (Cliente)</option>
+              <option value="superusuario">Super Usuario (Operaciones)</option>
+              <option value="administrador">Administrador (Control Total)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-email">Correo Electrónico</label>
+            <input type="email" id="login-email" class="form-control" placeholder="ejemplo@komacrm.com" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Contraseña</label>
+            <input type="password" id="login-password" class="form-control" placeholder="••••••••" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.72rem; margin-top: 0.5rem;">
+            Entrar al Sistema
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHELL PRINCIPAL DEL CRM ================= -->
+  <div id="app-shell" class="hidden">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo" style="font-size: 1.2rem;">
+          <div class="brand-icon" style="width: 32px; height: 32px; font-size: 0.95rem;">K</div>
+          <span>KomaCRM</span>
+        </div>
+        <button class="btn btn-secondary btn-sm mobile-menu-btn" onclick="toggleSidebar()">✕</button>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="font-bold text-sm" id="sidebar-user-name">—</div>
+        <div class="text-xs text-muted" id="sidebar-user-email">—</div>
+        <div class="mt-2" id="sidebar-role-badge"></div>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-danger" style="width: 100%;" onclick="logout()">
+          Cerrar Sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="flex items-center gap-3">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+          <div>
+            <h1 id="view-title" style="font-size: 1.15rem; font-weight: 800;">Panel</h1>
+            <p id="view-subtitle" class="text-xs text-muted">Bienvenido a KomaCRM</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-muted hidden-mobile" id="topbar-permissions-hint"></span>
+          <button class="btn btn-secondary btn-sm" onclick="logout()">Salir</button>
+        </div>
+      </header>
+
+      <main id="main-content" class="content-area"></main>
+    </div>
+  </div>
+
+  <!-- MODAL DINÁMICO -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title" style="font-size: 1.1rem; font-weight: 800;">Título</h3>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container"></div>
+
+  <script>
+    /* ==========================================================================
+       1. ESTADO INICIAL Y DATOS DE MUESTRA AUTOCONTENIDOS
+       ========================================================================== */
+    const DB = {
+      users: [
+        {
+          id: "USR-001",
+          name: "Renata Takahashi",
+          email: "usuario@komacrm.com",
+          password: "user123",
+          role: "usuario",
+          active: true,
+          phone: "+52 55 4821 9034",
+          address: "Av. Insurgentes Sur 1420, Col. Actipan, CDMX",
+          wishlist: ["CAT-001", "CAT-004", "CAT-007"]
+        },
+        {
+          id: "USR-002",
+          name: "Mateo Valdés",
+          email: "super@komacrm.com",
+          password: "super123",
+          role: "superusuario",
+          active: true,
+          phone: "+52 55 3910 4412",
+          address: "Calle Orizaba 88, Roma Norte, CDMX",
+          wishlist: []
+        },
+        {
+          id: "USR-003",
+          name: "Elena Navarro",
+          email: "admin@komacrm.com",
+          password: "admin123",
+          role: "administrador",
+          active: true,
+          phone: "+52 55 7102 8850",
+          address: "Paseo de la Reforma 250, Juárez, CDMX",
+          wishlist: []
+        },
+        {
+          id: "USR-004",
+          name: "Carlos Mendoza",
+          email: "carlos.mendoza@mail.com",
+          password: "user123",
+          role: "usuario",
+          active: true,
+          phone: "+52 33 1928 3746",
+          address: "Av. Chapultepec 412, Guadalajara, JAL",
+          wishlist: ["CAT-002"]
+        },
+        {
+          id: "USR-005",
+          name: "Sofía Castellanos",
+          email: "sofia.cast@mail.com",
+          password: "user123",
+          role: "usuario",
+          active: true,
+          phone: "+52 81 8473 2910",
+          address: "Calzada del Valle 305, San Pedro Garza García, NL",
+          wishlist: ["CAT-003", "CAT-006"]
+        }
+      ],
+
+      catalog: [
+        {
+          id: "CAT-001",
+          title: "Chainsaw Man",
+          author: "Tatsuki Fujimoto",
+          publisher: "Panini Manga",
+          volume: "Vol. 12",
+          category: "Manga",
+          price: 169.00,
+          stock: 34,
+          status: "Disponible"
+        },
+        {
+          id: "CAT-002",
+          title: "Berserk Maximum",
+          author: "Kentaro Miura",
+          publisher: "Panini Manga",
+          volume: "Vol. 01",
+          category: "Manga",
+          price: 349.00,
+          stock: 8,
+          status: "Disponible"
+        },
+        {
+          id: "CAT-003",
+          title: "Batman: El Largo Halloween",
+          author: "Jeph Loeb & Tim Sale",
+          publisher: "DC Comics / Smash",
+          volume: "Edición Deluxe",
+          category: "Cómic",
+          price: 599.00,
+          stock: 12,
+          status: "Disponible"
+        },
+        {
+          id: "CAT-004",
+          title: "Jujutsu Kaisen",
+          author: "Gege Akutami",
+          publisher: "Panini Manga",
+          volume: "Vol. 24",
+          category: "Manga",
+          price: 169.00,
+          stock: 0,
+          status: "Agotado"
+        },
+        {
+          id: "CAT-005",
+          title: "Spider-Man: Toda una Vida",
+          author: "Chip Zdarsky",
+          publisher: "Marvel Comics",
+          volume: "Tomo Único",
+          category: "Cómic",
+          price: 429.00,
+          stock: 19,
+          status: "Disponible"
+        },
+        {
+          id: "CAT-006",
+          title: "Vagabond",
+          author: "Takehiko Inoue",
+          publisher: "Ivrea",
+          volume: "Vol. 05",
+          category: "Manga",
+          price: 289.00,
+          stock: 5,
+          status: "Disponible"
+        },
+        {
+          id: "CAT-007",
+          title: "Saga: Compendio Uno",
+          author: "Brian K. Vaughan",
+          publisher: "Image Comics",
+          volume: "Vol. 01",
+          category: "Cómic",
+          price: 890.00,
+          stock: 15,
+          status: "Preventa"
+        },
+        {
+          id: "CAT-008",
+          title: "Monster Kanzenban",
+          author: "Naoki Urasawa",
+          publisher: "Planeta Cómic",
+          volume: "Vol. 03",
+          category: "Manga",
+          price: 399.00,
+          stock: 11,
+          status: "Disponible"
+        }
+      ],
+
+      orders: [
+        {
+          id: "ORD-9041",
+          userId: "USR-001",
+          customerName: "Renata Takahashi",
+          date: "2026-12-01",
+          items: [
+            { catalogId: "CAT-001", title: "Chainsaw Man (Vol. 12)", qty: 2, price: 169.00 },
+            { catalogId: "CAT-003", title: "Batman: El Largo Halloween", qty: 1, price: 599.00 }
+          ],
+          total: 937.00,
+          status: "En camino",
+          trackingCode: "MX-KOMA-774129",
+          carrier: "Estafeta Express",
+          refundReason: ""
+        },
+        {
+          id: "ORD-9038",
+          userId: "USR-001",
+          customerName: "Renata Takahashi",
+          date: "2026-11-18",
+          items: [
+            { catalogId: "CAT-002", title: "Berserk Maximum (Vol. 01)", qty: 1, price: 349.00 }
+          ],
+          total: 349.00,
+          status: "Entregado",
+          trackingCode: "MX-KOMA-663018",
+          carrier: "DHL México",
+          refundReason: ""
+        },
+        {
+          id: "ORD-9045",
+          userId: "USR-004",
+          customerName: "Carlos Mendoza",
+          date: "2026-12-04",
+          items: [
+            { catalogId: "CAT-005", title: "Spider-Man: Toda una Vida", qty: 1, price: 429.00 },
+            { catalogId: "CAT-008", title: "Monster Kanzenban (Vol. 03)", qty: 1, price: 399.00 }
+          ],
+          total: 828.00,
+          status: "Procesando",
+          trackingCode: "MX-KOMA-889104",
+          carrier: "FedEx",
+          refundReason: ""
+        },
+        {
+          id: "ORD-9029",
+          userId: "USR-005",
+          customerName: "Sofía Castellanos",
+          date: "2026-11-10",
+          items: [
+            { catalogId: "CAT-006", title: "Vagabond (Vol. 05)", qty: 2, price: 289.00 }
+          ],
+          total: 578.00,
+          status: "Devuelto",
+          trackingCode: "MX-KOMA-550912",
+          carrier: "DHL México",
+          refundReason: "Sobrecubierta dañada en tránsito"
+        },
+        {
+          id: "ORD-9049",
+          userId: "USR-004",
+          customerName: "Carlos Mendoza",
+          date: "2026-12-06",
+          items: [
+            { catalogId: "CAT-007", title: "Saga: Compendio Uno", qty: 1, price: 890.00 }
+          ],
+          total: 890.00,
+          status: "Pendiente",
+          trackingCode: "MX-KOMA-901233",
+          carrier: "Estafeta Express",
+          refundReason: ""
+        }
+      ]
+    };
+
+    /* ==========================================================================
+       2. CONTROL DE SESIÓN Y PERMISOS (RBAC ESTRICTO EN INTERFAZ Y LÓGICA)
+       ========================================================================== */
+    const ROLE_PERMISSIONS = {
+      usuario: {
+        label: "Usuario",
+        badgeClass: "badge-info",
+        hint: "Permisos: Perfil propio, Pedidos, Wishlist y Rastreo",
+        modules: [
+          { id: "user-profile", label: "Mi Perfil", subtitle: "Datos personales y dirección de entrega" },
+          { id: "user-orders", label: "Mis Pedidos y Envíos", subtitle: "Historial de compras y seguimiento en vivo" },
+          { id: "user-wishlist", label: "Lista de Deseos", subtitle: "Mangas y cómics guardados" },
+          { id: "user-explore", label: "Explorar Catálogo", subtitle: "Consulta de títulos disponibles (solo lectura)" }
+        ],
+        actions: [
+          "VIEW_OWN_PROFILE",
+          "EDIT_OWN_PROFILE",
+          "VIEW_OWN_ORDERS",
+          "MANAGE_OWN_WISHLIST",
+          "VIEW_CATALOG_READONLY"
+        ]
+      },
+      superusuario: {
+        label: "Super Usuario",
+        badgeClass: "badge-warning",
+        hint: "Permisos: Gestión de Pedidos, Devoluciones, Clientes e Inventario",
+        modules: [
+          { id: "super-orders", label: "Gestión de Pedidos", subtitle: "Actualizar estados y procesar devoluciones" },
+          { id: "super-customers", label: "Atención a Clientes", subtitle: "Consultar y editar información de contacto" },
+          { id: "super-inventory", label: "Consulta de Inventario", subtitle: "Supervisión de existencias (sin editar catálogo)" }
+        ],
+        actions: [
+          "VIEW_ALL_ORDERS",
+          "UPDATE_ORDER_STATUS",
+          "PROCESS_REFUND",
+          "VIEW_CUSTOMERS",
+          "EDIT_CUSTOMER_CONTACT",
+          "VIEW_INVENTORY_READONLY"
+        ]
+      },
+      administrador: {
+        label: "Administrador",
+        badgeClass: "badge-purple",
+        hint: "Permisos: Control total (Catálogo, Usuarios/Roles, Reportes y Operaciones)",
+        modules: [
+          { id: "admin-reports", label: "Reportes de Ventas", subtitle: "Métricas financieras, ingresos y rendimiento" },
+          { id: "admin-catalog", label: "Gestión de Catálogo", subtitle: "Alta, edición y baja de mangas y cómics" },
+          { id: "admin-users", label: "Usuarios y Roles", subtitle: "Administración de accesos y privilegios" },
+          { id: "super-orders", label: "Pedidos y Devoluciones", subtitle: "Supervisión operativa global" }
+        ],
+        actions: [
+          "VIEW_REPORTS",
+          "MANAGE_CATALOG",
+          "MANAGE_USERS",
+          "VIEW_ALL_ORDERS",
+          "UPDATE_ORDER_STATUS",
+          "PROCESS_REFUND",
+          "VIEW_CUSTOMERS",
+          "EDIT_CUSTOMER_CONTACT",
+          "VIEW_INVENTORY_READONLY"
+        ]
+      }
+    };
+
+    let currentSession = null; // { userId, role }
+    let activeModuleId = null;
+
+    // Guarda de seguridad en lógica: valida rol y acción antes de ejecutar cualquier mutación o render
+    function hasPermission(action) {
+      if (!currentSession) return false;
+      const roleConfig = ROLE_PERMISSIONS[currentSession.role];
+      return roleConfig ? roleConfig.actions.includes(action) : false;
+    }
+
+    function requirePermission(action) {
+      if (!hasPermission(action)) {
+        showToast("Acceso denegado: tu rol no tiene permisos para realizar esta acción.", "error");
+        throw new Error(`Unauthorized action: ${action} for role ${currentSession?.role}`);
+      }
+    }
+
+    function getCurrentUser() {
+      if (!currentSession) return null;
+      return DB.users.find(u => u.id === currentSession.userId) || null;
+    }
+
+    /* ==========================================================================
+       3. AUTENTICACIÓN (LOGIN / LOGOUT)
+       ========================================================================== */
+    function fillDemoCredentials(email, password, role) {
+      document.getElementById("login-email").value = email;
+      document.getElementById("login-password").value = password;
+      document.getElementById("login-role").value = role;
+      document.getElementById("login-error").classList.add("hidden");
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+      const selectedRole = document.getElementById("login-role").value;
+      const errorBox = document.getElementById("login-error");
+
+      const user = DB.users.find(u => u.email.toLowerCase() === email && u.password === password);
+
+      if (!user) {
+        errorBox.textContent = "Credenciales incorrectas. Verifica el correo y contraseña o usa una tarjeta demo.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      if (!user.active) {
+        errorBox.textContent = "Esta cuenta está desactivada. Contacta al Administrador.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      if (user.role !== selectedRole) {
+        errorBox.textContent = `El usuario pertenece al rol "${ROLE_PERMISSIONS[user.role].label}", no a "${ROLE_PERMISSIONS[selectedRole].label}".`;
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      errorBox.classList.add("hidden");
+      currentSession = { userId: user.id, role: user.role };
+      initAppShell();
+      showToast(`Sesión iniciada como ${user.name} (${ROLE_PERMISSIONS[user.role].label})`, "success");
+    }
+
+    function logout() {
+      currentSession = null;
+      activeModuleId = null;
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+      document.getElementById("login-form").reset();
+      closeModal();
+      showToast("Sesión cerrada correctamente.");
+    }
+
+    /* ==========================================================================
+       4. INICIALIZACIÓN DE SHELL Y NAVEGACIÓN POR ROL
+       ========================================================================== */
+    function initAppShell() {
+      const user = getCurrentUser();
+      const roleCfg = ROLE_PERMISSIONS[currentSession.role];
+
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+
+      document.getElementById("sidebar-user-name").textContent = user.name;
+      document.getElementById("sidebar-user-email").textContent = user.email;
+      document.getElementById("sidebar-role-badge").innerHTML = `<span class="badge ${roleCfg.badgeClass}">${roleCfg.label}</span>`;
+      document.getElementById("topbar-permissions-hint").textContent = roleCfg.hint;
+
+      renderSidebarMenu();
+      navigateTo(roleCfg.modules[0].id);
+    }
+
+    function renderSidebarMenu() {
+      const roleCfg = ROLE_PERMISSIONS[currentSession.role];
+      const nav = document.getElementById("sidebar-nav");
+      nav.innerHTML = roleCfg.modules.map(mod => `
+        <button class="nav-item ${activeModuleId === mod.id ? 'active' : ''}" onclick="navigateTo('${mod.id}')">
+          <span>${mod.label}</span>
+        </button>
+      `).join("");
+    }
+
+    function navigateTo(moduleId) {
+      const roleCfg = ROLE_PERMISSIONS[currentSession.role];
+      const allowedModule = roleCfg.modules.find(m => m.id === moduleId);
+
+      // Bloqueo lógico si alguien intenta forzar un módulo no autorizado desde consola
+      if (!allowedModule) {
+        showToast("Módulo no autorizado para tu nivel de acceso.", "error");
+        return;
+      }
+
+      activeModuleId = moduleId;
+      document.getElementById("view-title").textContent = allowedModule.label;
+      document.getElementById("view-subtitle").textContent = allowedModule.subtitle;
+      renderSidebarMenu();
+
+      const sidebar = document.getElementById("sidebar");
+      if (sidebar.classList.contains("open")) sidebar.classList.remove("open");
+
+      renderCurrentModule();
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function renderCurrentModule() {
+      const container = document.getElementById("main-content");
+      switch (activeModuleId) {
+        // ROL USUARIO
+        case "user-profile":
+          requirePermission("VIEW_OWN_PROFILE");
+          container.innerHTML = renderUserProfileView();
+          break;
+        case "user-orders":
+          requirePermission("VIEW_OWN_ORDERS");
+          container.innerHTML = renderUserOrdersView();
+          break;
+        case "user-wishlist":
+          requirePermission("MANAGE_OWN_WISHLIST");
+          container.innerHTML = renderUserWishlistView();
+          break;
+        case "user-explore":
+          requirePermission("VIEW_CATALOG_READONLY");
+          container.innerHTML = renderUserExploreView();
+          break;
+
+        // ROL SUPER USUARIO
+        case "super-orders":
+          requirePermission("VIEW_ALL_ORDERS");
+          container.innerHTML = renderSuperOrdersView();
+          break;
+        case "super-customers":
+          requirePermission("VIEW_CUSTOMERS");
+          container.innerHTML = renderSuperCustomersView();
+          break;
+        case "super-inventory":
+          requirePermission("VIEW_INVENTORY_READONLY");
+          container.innerHTML = renderSuperInventoryView();
+          break;
+
+        // ROL ADMINISTRADOR
+        case "admin-reports":
+          requirePermission("VIEW_REPORTS");
+          container.innerHTML = renderAdminReportsView();
+          break;
+        case "admin-catalog":
+          requirePermission("MANAGE_CATALOG");
+          container.innerHTML = renderAdminCatalogView();
+          break;
+        case "admin-users":
+          requirePermission("MANAGE_USERS");
+          container.innerHTML = renderAdminUsersView();
+          break;
+      }
+    }
+
+    /* ==========================================================================
+       5. VISTAS Y LÓGICA — ROL: USUARIO
+       ========================================================================== */
+    function renderUserProfileView() {
+      const user = getCurrentUser();
+      const myOrders = DB.orders.filter(o => o.userId === user.id);
+      return `
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-title">Pedidos Realizados</div>
+            <div class="kpi-value">${myOrders.length}</div>
+            <div class="text-xs text-muted">Historial asociado a tu cuenta</div>
+          </div>
+          <div class="card">
+            <div class="kpi-title">En Lista de Deseos</div>
+            <div class="kpi-value">${user.wishlist.length}</div>
+            <div class="text-xs text-muted">Títulos guardados para futuras compras</div>
+          </div>
+          <div class="card">
+            <div class="kpi-title">Nivel de Cuenta</div>
+            <div class="kpi-value" style="font-size:1.35rem;">Lector Verificado</div>
+            <div class="text-xs text-muted">ID: ${user.id}</div>
+          </div>
+        </div>
+
+        <div class="card" style="max-width: 680px;">
+          <h3 class="font-bold mb-4">Información Personal y de Envío</h3>
+          <form onsubmit="saveOwnProfile(event)">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Nombre Completo</label>
+                <input type="text" id="prof-name" class="form-control" value="${escapeHtml(user.name)}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Correo Electrónico (Solo lectura)</label>
+                <input type="email" class="form-control" value="${escapeHtml(user.email)}" disabled />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Teléfono de Contacto</label>
+              <input type="text" id="prof-phone" class="form-control" value="${escapeHtml(user.phone)}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dirección de Entrega Predeterminada</label>
+              <input type="text" id="prof-address" class="form-control" value="${escapeHtml(user.address)}" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar Cambios en mi Perfil</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveOwnProfile(e) {
+      e.preventDefault();
+      requirePermission("EDIT_OWN_PROFILE");
+      const user = getCurrentUser();
+      user.name = document.getElementById("prof-name").value.trim();
+      user.phone = document.getElementById("prof-phone").value.trim();
+      user.address = document.getElementById("prof-address").value.trim();
+      document.getElementById("sidebar-user-name").textContent = user.name;
+      showToast("Perfil actualizado correctamente.", "success");
+    }
+
+    function renderUserOrdersView() {
+      const user = getCurrentUser();
+      const myOrders = DB.orders.filter(o => o.userId === user.id);
+
+      if (myOrders.length === 0) {
+        return `<div class="card"><p class="text-muted">Aún no tienes pedidos registrados.</p></div>`;
+      }
+
+      return `
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          ${myOrders.map(order => `
+            <div class="card">
+              <div class="flex justify-between items-center" style="flex-wrap:wrap; gap:0.5rem;">
+                <div>
+                  <span class="font-bold">Pedido #${order.id}</span>
+                  <span class="text-xs text-muted" style="margin-left:0.5rem;">Fecha: ${order.date}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${getOrderStatusBadge(order.status)}
+                  <span class="font-bold">$${order.total.toFixed(2)} MXN</span>
+                </div>
+              </div>
+
+              <div class="mt-2 text-sm text-muted">
+                <strong>Artículos:</strong> ${order.items.map(i => `${i.title} (x${i.qty})`).join(", ")}
+              </div>
+
+              <div class="mt-2 text-xs text-muted">
+                Paquetería: <strong>${order.carrier}</strong> • Guía de rastreo: <code>${order.trackingCode}</code>
+              </div>
+
+              ${renderShippingTimeline(order.status)}
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderShippingTimeline(status) {
+      if (status === "Devuelto" || status === "Cancelado") {
+        return `<div class="mt-4"><span class="badge badge-danger">Envío detenido: Pedido ${status}</span></div>`;
+      }
+      const steps = ["Pendiente", "Procesando", "En camino", "Entregado"];
+      const currentIdx = steps.indexOf(status);
+
+      return `
+        <div class="timeline">
+          ${steps.map((step, idx) => {
+            let cls = "";
+            if (idx < currentIdx) cls = "done";
+            else if (idx === currentIdx) cls = "current";
+            return `
+              <div class="timeline-step ${cls}">
+                <div class="step-dot">${idx <= currentIdx ? "✓" : idx + 1}</div>
+                <span class="text-xs font-bold">${step}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderUserWishlistView() {
+      const user = getCurrentUser();
+      const items = DB.catalog.filter(c => user.wishlist.includes(c.id));
+
+      return `
+        <div class="card mb-4 flex justify-between items-center">
+          <div>
+            <h3 class="font-bold">Tus Mangas y Cómics Guardados</h3>
+            <p class="text-xs text-muted">Puedes añadir más títulos desde "Explorar Catálogo".</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="navigateTo('user-explore')">Explorar Catálogo</button>
+        </div>
+
+        ${items.length === 0 ? `<div class="card"><p class="text-muted">Tu lista de deseos está vacía.</p></div>` : `
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Autor / Editorial</th>
+                  <th>Volumen</th>
+                  <th>Precio</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map(item => `
+                  <tr>
+                    <td class="font-bold">${escapeHtml(item.title)}</td>
+                    <td>${escapeHtml(item.author)} <br><span class="text-xs text-muted">${escapeHtml(item.publisher)}</span></td>
+                    <td>${escapeHtml(item.volume)}</td>
+                    <td class="font-bold">$${item.price.toFixed(2)}</td>
+                    <td>${getCatalogStatusBadge(item.status)}</td>
+                    <td>
+                      <button class="btn btn-danger btn-sm" onclick="toggleWishlist('${item.id}')">Quitar</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `}
+      `;
+    }
+
+    function renderUserExploreView() {
+      const user = getCurrentUser();
+      return `
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="text" id="explore-search" class="form-control search-input" placeholder="Buscar título, autor o editorial..." oninput="filterUserExplore()" />
+            <select id="explore-cat" class="form-control filter-select" onchange="filterUserExplore()">
+              <option value="">Todas las categorías</option>
+              <option value="Manga">Manga</option>
+              <option value="Cómic">Cómic</option>
+            </select>
+          </div>
+          <span class="badge badge-neutral">Vista de cliente (solo lectura)</span>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Categoría</th>
+                <th>Autor</th>
+                <th>Editorial</th>
+                <th>Volumen</th>
+                <th>Precio</th>
+                <th>Disponibilidad</th>
+                <th>Wishlist</th>
+              </tr>
+            </thead>
+            <tbody id="explore-tbody">
+              ${buildExploreRows(DB.catalog, user)}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildExploreRows(list, user) {
+      return list.map(item => {
+        const inWish = user.wishlist.includes(item.id);
+        return `
+          <tr>
+            <td class="font-bold">${escapeHtml(item.title)}</td>
+            <td><span class="badge badge-neutral">${item.category}</span></td>
+            <td>${escapeHtml(item.author)}</td>
+            <td>${escapeHtml(item.publisher)}</td>
+            <td>${escapeHtml(item.volume)}</td>
+            <td class="font-bold">$${item.price.toFixed(2)}</td>
+            <td>${getCatalogStatusBadge(item.status)}</td>
+            <td>
+              <button class="btn ${inWish ? 'btn-danger' : 'btn-secondary'} btn-sm" onclick="toggleWishlist('${item.id}')">
+                ${inWish ? '♥ Guardado' : '♡ Guardar'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function filterUserExplore() {
+      const q = document.getElementById("explore-search").value.toLowerCase();
+      const cat = document.getElementById("explore-cat").value;
+      const user = getCurrentUser();
+      const filtered = DB.catalog.filter(c => {
+        const matchText = c.title.toLowerCase().includes(q) || c.author.toLowerCase().includes(q) || c.publisher.toLowerCase().includes(q);
+        const matchCat = !cat || c.category === cat;
+        return matchText && matchCat;
+      });
+      document.getElementById("explore-tbody").innerHTML = buildExploreRows(filtered, user);
+    }
+
+    function toggleWishlist(catalogId) {
+      requirePermission("MANAGE_OWN_WISHLIST");
+      const user = getCurrentUser();
+      const idx = user.wishlist.indexOf(catalogId);
+      if (idx >= 0) {
+        user.wishlist.splice(idx, 1);
+        showToast("Eliminado de tu lista de deseos.");
+      } else {
+        user.wishlist.push(catalogId);
+        showToast("Añadido a tu lista de deseos.", "success");
+      }
+      renderCurrentModule();
+    }
+
+    /* ==========================================================================
+       6. VISTAS Y LÓGICA — ROL: SUPER USUARIO (Y OPERACIONES DE ADMIN)
+       ========================================================================== */
+    function renderSuperOrdersView() {
+      return `
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="text" id="orders-search" class="form-control search-input" placeholder="Buscar por ID pedido, cliente o guía..." oninput="filterOrdersTable()" />
+            <select id="orders-status-filter" class="form-control filter-select" onchange="filterOrdersTable()">
+              <option value="">Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Procesando">Procesando</option>
+              <option value="En camino">En camino</option>
+              <option value="Entregado">Entregado</option>
+              <option value="Devuelto">Devuelto</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th>Detalle</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody">
+              ${buildOrdersRows(DB.orders)}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildOrdersRows(orders) {
+      return orders.map(o => `
+        <tr>
+          <td>
+            <div class="font-bold">${o.id}</div>
+            <div class="text-xs text-muted">${o.trackingCode}</div>
+          </td>
+          <td>${escapeHtml(o.customerName)}</td>
+          <td class="text-xs">${o.date}</td>
+          <td class="text-xs">
+            ${o.items.map(i => `${escapeHtml(i.title)} x${i.qty}`).join("<br>")}
+            ${o.refundReason ? `<div class="mt-2"><span class="badge badge-danger">Motivo dev: ${escapeHtml(o.refundReason)}</span></div>` : ""}
+          </td>
+          <td class="font-bold">$${o.total.toFixed(2)}</td>
+          <td>${getOrderStatusBadge(o.status)}</td>
+          <td>
+            <div class="flex gap-2" style="flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="openOrderStatusModal('${o.id}')">Cambiar Estado</button>
+              ${o.status !== "Devuelto" ? `<button class="btn btn-danger btn-sm" onclick="openRefundModal('${o.id}')">Devolución</button>` : ""}
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function filterOrdersTable() {
+      const q = document.getElementById("orders-search").value.toLowerCase();
+      const status = document.getElementById("orders-status-filter").value;
+      const filtered = DB.orders.filter(o => {
+        const matchText = o.id.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q) || o.trackingCode.toLowerCase().includes(q);
+        const matchStatus = !status || o.status === status;
+        return matchText && matchStatus;
+      });
+      document.getElementById("orders-tbody").innerHTML = buildOrdersRows(filtered);
+    }
+
+    function openOrderStatusModal(orderId) {
+      requirePermission("UPDATE_ORDER_STATUS");
+      const order = DB.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      openModal(`Actualizar Pedido #${order.id}`, `
+        <form onsubmit="submitOrderStatus(event, '${order.id}')">
+          <div class="form-group">
+            <label class="form-label">Cliente</label>
+            <input type="text" class="form-control" value="${escapeHtml(order.customerName)}" disabled />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nuevo Estado del Pedido</label>
+            <select id="modal-order-status" class="form-control">
+              ${["Pendiente", "Procesando", "En camino", "Entregado"].map(st => `
+                <option value="${st}" ${order.status === st ? "selected" : ""}>${st}</option>
+              `).join("")}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Paquetería</label>
+            <input type="text" id="modal-order-carrier" class="form-control" value="${escapeHtml(order.carrier)}" required />
+          </div>
+          <div class="flex justify-between mt-4">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Estado</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitOrderStatus(e, orderId) {
+      e.preventDefault();
+      requirePermission("UPDATE_ORDER_STATUS");
+      const order = DB.orders.find(o => o.id === orderId);
+      order.status = document.getElementById("modal-order-status").value;
+      order.carrier = document.getElementById("modal-order-carrier").value.trim();
+      closeModal();
+      renderCurrentModule();
+      showToast(`Estado del pedido #${order.id} actualizado a "${order.status}".`, "success");
+    }
+
+    function openRefundModal(orderId) {
+      requirePermission("PROCESS_REFUND");
+      const order = DB.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      openModal(`Procesar Devolución — #${order.id}`, `
+        <form onsubmit="submitRefund(event, '${order.id}')">
+          <p class="text-sm text-muted mb-4">
+            Al procesar la devolución de <strong>$${order.total.toFixed(2)} MXN</strong>, el estado pasará a <strong>Devuelto</strong> y se reintegrará el stock al inventario.
+          </p>
+          <div class="form-group">
+            <label class="form-label">Motivo de la devolución</label>
+            <input type="text" id="modal-refund-reason" class="form-control" placeholder="Ej. Producto dañado, error de volumen..." required />
+          </div>
+          <div class="flex justify-between mt-4">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-danger">Confirmar Devolución</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitRefund(e, orderId) {
+      e.preventDefault();
+      requirePermission("PROCESS_REFUND");
+      const order = DB.orders.find(o => o.id === orderId);
+      order.status = "Devuelto";
+      order.refundReason = document.getElementById("modal-refund-reason").value.trim();
+
+      // Reintegrar inventario
+      order.items.forEach(item => {
+        const cat = DB.catalog.find(c => c.id === item.catalogId);
+        if (cat) {
+          cat.stock += item.qty;
+          if (cat.stock > 0 && cat.status === "Agotado") cat.status = "Disponible";
+        }
+      });
+
+      closeModal();
+      renderCurrentModule();
+      showToast(`Devolución procesada para #${order.id} y stock reintegrado.`, "success");
+    }
+
+    function renderSuperCustomersView() {
+      const customers = DB.users.filter(u => u.role === "usuario");
+      return `
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="text" id="cust-search" class="form-control search-input" placeholder="Buscar cliente por nombre, correo o teléfono..." oninput="filterCustomersTable()" />
+          </div>
+          <span class="text-xs text-muted">Super Usuario puede consultar y editar datos de contacto</span>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Teléfono</th>
+                <th>Dirección</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cust-tbody">
+              ${buildCustomersRows(customers)}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildCustomersRows(customers) {
+      return customers.map(c => `
+        <tr>
+          <td class="text-xs font-bold">${c.id}</td>
+          <td class="font-bold">${escapeHtml(c.name)}</td>
+          <td>${escapeHtml(c.email)}</td>
+          <td>${escapeHtml(c.phone)}</td>
+          <td class="text-xs">${escapeHtml(c.address)}</td>
+          <td>
+            <button class="btn btn-secondary btn-sm" onclick="openEditCustomerModal('${c.id}')">Editar Contacto</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function filterCustomersTable() {
+      const q = document.getElementById("cust-search").value.toLowerCase();
+      const customers = DB.users.filter(u => u.role === "usuario" && (
+        u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.phone.toLowerCase().includes(q)
+      ));
+      document.getElementById("cust-tbody").innerHTML = buildCustomersRows(customers);
+    }
+
+    function openEditCustomerModal(userId) {
+      requirePermission("EDIT_CUSTOMER_CONTACT");
+      const customer = DB.users.find(u => u.id === userId && u.role === "usuario");
+      if (!customer) return;
+
+      openModal(`Editar Contacto — ${customer.name}`, `
+        <form onsubmit="submitCustomerContact(event, '${customer.id}')">
+          <div class="form-group">
+            <label class="form-label">Nombre del Cliente</label>
+            <input type="text" id="cust-edit-name" class="form-control" value="${escapeHtml(customer.name)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Teléfono</label>
+            <input type="text" id="cust-edit-phone" class="form-control" value="${escapeHtml(customer.phone)}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dirección de Envío</label>
+            <input type="text" id="cust-edit-address" class="form-control" value="${escapeHtml(customer.address)}" required />
+          </div>
+          <div class="flex justify-between mt-4">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Datos</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitCustomerContact(e, userId) {
+      e.preventDefault();
+      requirePermission("EDIT_CUSTOMER_CONTACT");
+      const customer = DB.users.find(u => u.id === userId);
+      customer.name = document.getElementById("cust-edit-name").value.trim();
+      customer.phone = document.getElementById("cust-edit-phone").value.trim();
+      customer.address = document.getElementById("cust-edit-address").value.trim();
+
+      // Sincronizar nombre en pedidos históricos
+      DB.orders.forEach(o => { if (o.userId === userId) o.customerName = customer.name; });
+
+      closeModal();
+      renderCurrentModule();
+      showToast("Datos de contacto del cliente actualizados.", "success");
+    }
+
+    function renderSuperInventoryView() {
+      return `
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="text" id="inv-search" class="form-control search-input" placeholder="Buscar título, editorial o volumen..." oninput="filterInventoryTable()" />
+            <select id="inv-status" class="form-control filter-select" onchange="filterInventoryTable()">
+              <option value="">Todos los estados</option>
+              <option value="Disponible">Disponible</option>
+              <option value="Agotado">Agotado</option>
+              <option value="Preventa">Preventa</option>
+            </select>
+          </div>
+          <span class="badge badge-warning">Solo consulta (Edición exclusiva de Administrador)</span>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Título</th>
+                <th>Editorial</th>
+                <th>Volumen</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody">
+              ${buildInventoryRows(DB.catalog)}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildInventoryRows(items) {
+      return items.map(item => `
+        <tr>
+          <td class="text-xs font-bold">${item.id}</td>
+          <td class="font-bold">${escapeHtml(item.title)}</td>
+          <td>${escapeHtml(item.publisher)}</td>
+          <td>${escapeHtml(item.volume)}</td>
+          <td>$${item.price.toFixed(2)}</td>
+          <td>
+            <span class="font-bold" style="color: ${item.stock === 0 ? 'var(--danger)' : item.stock <= 8 ? 'var(--warning)' : 'var(--success)'};">
+              ${item.stock} uds.
+            </span>
+          </td>
+          <td>${getCatalogStatusBadge(item.status)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function filterInventoryTable() {
+      const q = document.getElementById("inv-search").value.toLowerCase();
+      const st = document.getElementById("inv-status").value;
+      const filtered = DB.catalog.filter(c => {
+        const matchText = c.title.toLowerCase().includes(q) || c.publisher.toLowerCase().includes(q) || c.volume.toLowerCase().includes(q);
+        const matchSt = !st || c.status === st;
+        return matchText && matchSt;
+      });
+      document.getElementById("inv-tbody").innerHTML = buildInventoryRows(filtered);
+    }
+
+    /* ==========================================================================
+       7. VISTAS Y LÓGICA — ROL: ADMINISTRADOR
+       ========================================================================== */
+    function renderAdminReportsView() {
+      const validOrders = DB.orders.filter(o => o.status !== "Devuelto");
+      const totalRevenue = validOrders.reduce((acc, o) => acc + o.total, 0);
+      const totalUnits = validOrders.reduce((acc, o) => acc + o.items.reduce((s, i) => s + i.qty, 0), 0);
+      const totalStock = DB.catalog.reduce((acc, c) => acc + c.stock, 0);
+      const refundedCount = DB.orders.filter(o => o.status === "Devuelto").length;
+
+      // Agrupar ventas por editorial
+      const publisherSales = {};
+      validOrders.forEach(o => {
+        o.items.forEach(item => {
+          const cat = DB.catalog.find(c => c.id === item.catalogId);
+          const pub = cat ? cat.publisher : "Otros";
+          publisherSales[pub] = (publisherSales[pub] || 0) + (item.price * item.qty);
+        });
+      });
+      const maxSale = Math.max(...Object.values(publisherSales), 1);
+
+      return `
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-title">Ingresos Netos</div>
+            <div class="kpi-value" style="color: var(--success);">$${totalRevenue.toFixed(2)}</div>
+            <div class="text-xs text-muted">${validOrders.length} pedidos activos/completados</div>
+          </div>
+          <div class="card">
+            <div class="kpi-title">Ejemplares Vendidos</div>
+            <div class="kpi-value">${totalUnits}</div>
+            <div class="text-xs text-muted">Unidades despachadas</div>
+          </div>
+          <div class="card">
+            <div class="kpi-title">Inventario Global</div>
+            <div class="kpi-value">${totalStock}</div>
+            <div class="text-xs text-muted">${DB.catalog.length} títulos en catálogo</div>
+          </div>
+          <div class="card">
+            <div class="kpi-title">Devoluciones</div>
+            <div class="kpi-value" style="color: var(--danger);">${refundedCount}</div>
+            <div class="text-xs text-muted">Pedidos reembolsados</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="font-bold">Ingresos por Editorial (MXN)</h3>
+            <p class="text-xs text-muted">Distribución de ventas brutas por sello editorial</p>
+            <div class="bar-chart">
+              ${Object.entries(publisherSales).sort((a,b) => b[1] - a[1]).map(([pub, amount]) => `
+                <div class="bar-row">
+                  <span class="font-bold text-xs">${escapeHtml(pub)}</span>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width: ${Math.round((amount / maxSale) * 100)}%;"></div>
+                  </div>
+                  <span class="text-xs font-bold" style="text-align:right;">$${amount.toFixed(0)}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="font-bold">Alertas de Stock Crítico</h3>
+            <p class="text-xs text-muted mb-4">Títulos con 10 o menos unidades disponibles</p>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Título</th>
+                    <th>Volumen</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${DB.catalog.filter(c => c.stock <= 10).map(c => `
+                    <tr>
+                      <td class="font-bold">${escapeHtml(c.title)}</td>
+                      <td>${escapeHtml(c.volume)}</td>
+                      <td class="font-bold" style="color:var(--warning);">${c.stock}</td>
+                      <td>${getCatalogStatusBadge(c.status)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminCatalogView() {
+      return `
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="text" id="admin-cat-search" class="form-control search-input" placeholder="Buscar título, autor, editorial..." oninput="filterAdminCatalog()" />
+            <select id="admin-cat-status" class="form-control filter-select" onchange="filterAdminCatalog()">
+              <option value="">Todos los estados</option>
+              <option value="Disponible">Disponible</option>
+              <option value="Agotado">Agotado</option>
+              <option value="Preventa">Preventa</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="openCatalogFormModal()">+ Nuevo Manga / Cómic</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Editorial</th>
+                <th>Volumen</th>
+                <th>Precio</th>
+                <th>Stock</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-cat-tbody">
+              ${buildAdminCatalogRows(DB.catalog)}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildAdminCatalogRows(items) {
+      return items.map(item => `
+        <tr>
+          <td>
+            <div class="font-bold">${escapeHtml(item.title)}</div>
+            <div class="text-xs text-muted">${item.id} • ${item.category}</div>
+          </td>
+          <td>${escapeHtml(item.author)}</td>
+          <td>${escapeHtml(item.publisher)}</td>
+          <td>${escapeHtml(item.volume)}</td>
+          <td class="font-bold">$${item.price.toFixed(2)}</td>
+          <td class="font-bold">${item.stock}</td>
+          <td>${getCatalogStatusBadge(item.status)}</td>
+          <td>
+            <div class="flex gap-2">
+              <button class="btn btn-secondary btn-sm" onclick="openCatalogFormModal('${item.id}')">Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCatalogItem('${item.id}')">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function filterAdminCatalog() {
+      const q = document.getElementById("admin-cat-search").value.toLowerCase();
+      const st = document.getElementById("admin-cat-status").value;
+      const filtered = DB.catalog.filter(c => {
+        const matchText = c.title.toLowerCase().includes(q) || c.author.toLowerCase().includes(q) || c.publisher.toLowerCase().includes(q);
+        const matchSt = !st || c.status === st;
+        return matchText && matchSt;
+      });
+      document.getElementById("admin-cat-tbody").innerHTML = buildAdminCatalogRows(filtered);
+    }
+
+    function openCatalogFormModal(catalogId = null) {
+      requirePermission("MANAGE_CATALOG");
+      const item = catalogId ? DB.catalog.find(c => c.id === catalogId) : null;
+
+      openModal(item ? `Editar Título — ${item.title}` : "Agregar Nuevo Manga o Cómic", `
+        <form onsubmit="saveCatalogItem(event, '${catalogId || ""}')">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Título</label>
+              <input type="text" id="cat-title" class="form-control" value="${item ? escapeHtml(item.title) : ""}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Categoría</label>
+              <select id="cat-category" class="form-control">
+                <option value="Manga" ${item?.category === "Manga" ? "selected" : ""}>Manga</option>
+                <option value="Cómic" ${item?.category === "Cómic" ? "selected" : ""}>Cómic</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Autor</label>
+              <input type="text" id="cat-author" class="form-control" value="${item ? escapeHtml(item.author) : ""}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Editorial</label>
+              <input type="text" id="cat-publisher" class="form-control" value="${item ? escapeHtml(item.publisher) : ""}" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Volumen / Edición</label>
+              <input type="text" id="cat-volume" class="form-control" placeholder="Ej. Vol. 01" value="${item ? escapeHtml(item.volume) : ""}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Precio (MXN)</label>
+              <input type="number" step="0.01" min="0" id="cat-price" class="form-control" value="${item ? item.price : ""}" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Stock Disponible</label>
+              <input type="number" min="0" id="cat-stock" class="form-control" value="${item ? item.stock : 10}" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estado</label>
+              <select id="cat-status" class="form-control">
+                <option value="Disponible" ${item?.status === "Disponible" ? "selected" : ""}>Disponible</option>
+                <option value="Agotado" ${item?.status === "Agotado" ? "selected" : ""}>Agotado</option>
+                <option value="Preventa" ${item?.status === "Preventa" ? "selected" : ""}>Preventa</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex justify-between mt-4">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">${item ? "Guardar Cambios" : "Crear Título"}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveCatalogItem(e, catalogId) {
+      e.preventDefault();
+      requirePermission("MANAGE_CATALOG");
+
+      const data = {
+        title: document.getElementById("cat-title").value.trim(),
+        category: document.getElementById("cat-category").value,
+        author: document.getElementById("cat-author").value.trim(),
+        publisher: document.getElementById("cat-publisher").value.trim(),
+        volume: document.getElementById("cat-volume").value.trim(),
+        price: parseFloat(document.getElementById("cat-price").value),
+        stock: parseInt(document.getElementById("cat-stock").value, 10),
+        status: document.getElementById("cat-status").value
+      };
+
+      if (data.stock === 0 && data.status === "Disponible") {
+        data.status = "Agotado";
+      }
+
+      if (catalogId) {
+        const idx = DB.catalog.findIndex(c => c.id === catalogId);
+        DB.catalog[idx] = { ...DB.catalog[idx], ...data };
+        showToast("Título actualizado en el catálogo.", "success");
+      } else {
+        const newId = "CAT-" + String(DB.catalog.length + 1).padStart(3, "0");
+        DB.catalog.unshift({ id: newId, ...data });
+        showToast("Nuevo título añadido al catálogo.", "success");
+      }
+
+      closeModal();
+      renderCurrentModule();
+    }
+
+    function deleteCatalogItem(catalogId) {
+      requirePermission("MANAGE_CATALOG");
+      const idx = DB.catalog.findIndex(c => c.id === catalogId);
+      if (idx === -1) return;
+      const removed = DB.catalog.splice(idx, 1)[0];
+      renderCurrentModule();
+      showToast(`"${removed.title}" eliminado del catálogo.`);
+    }
+
+    function renderAdminUsersView() {
+      return `
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="text" id="users-search" class="form-control search-input" placeholder="Buscar usuario por nombre o correo..." oninput="filterUsersTable()" />
+            <select id="users-role-filter" class="form-control filter-select" onchange="filterUsersTable()">
+              <option value="">Todos los roles</option>
+              <option value="usuario">Usuario</option>
+              <option value="superusuario">Super Usuario</option>
+              <option value="administrador">Administrador</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="openCreateUserModal()">+ Nuevo Usuario</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Correo</th>
+                <th>Rol Asignado</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              ${buildUsersRows(DB.users)}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function buildUsersRows(users) {
+      const me = getCurrentUser();
+      return users.map(u => {
+        const roleCfg = ROLE_PERMISSIONS[u.role];
+        const isSelf = u.id === me.id;
+        return `
+          <tr>
+            <td>
+              <div class="font-bold">${escapeHtml(u.name)} ${isSelf ? '<span class="text-xs text-muted">(Tú)</span>' : ''}</div>
+              <div class="text-xs text-muted">${u.id}</div>
+            </td>
+            <td>${escapeHtml(u.email)}</td>
+            <td><span class="badge ${roleCfg.badgeClass}">${roleCfg.label}</span></td>
+            <td>
+              <span class="badge ${u.active ? 'badge-success' : 'badge-danger'}">
+                ${u.active ? 'Activo' : 'Suspendido'}
+              </span>
+            </td>
+            <td>
+              <div class="flex gap-2" style="flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" onclick="openEditUserRoleModal('${u.id}')">Cambiar Rol</button>
+                <button class="btn ${u.active ? 'btn-danger' : 'btn-success'} btn-sm" ${isSelf ? 'disabled' : ''} onclick="toggleUserActive('${u.id}')">
+                  ${u.active ? 'Suspender' : 'Activar'}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function filterUsersTable() {
+      const q = document.getElementById("users-search").value.toLowerCase();
+      const role = document.getElementById("users-role-filter").value;
+      const filtered = DB.users.filter(u => {
+        const matchText = u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q);
+        const matchRole = !role || u.role === role;
+        return matchText && matchRole;
+      });
+      document.getElementById("users-tbody").innerHTML = buildUsersRows(filtered);
+    }
+
+    function openEditUserRoleModal(userId) {
+      requirePermission("MANAGE_USERS");
+      const user = DB.users.find(u => u.id === userId);
+      if (!user) return;
+
+      openModal(`Asignar Rol — ${user.name}`, `
+        <form onsubmit="submitUserRole(event, '${user.id}')">
+          <div class="form-group">
+            <label class="form-label">Correo Electrónico</label>
+            <input type="text" class="form-control" value="${escapeHtml(user.email)}" disabled />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nivel de Permisos (Rol)</label>
+            <select id="modal-user-role" class="form-control">
+              <option value="usuario" ${user.role === "usuario" ? "selected" : ""}>Usuario (Cliente)</option>
+              <option value="superusuario" ${user.role === "superusuario" ? "selected" : ""}>Super Usuario (Operaciones)</option>
+              <option value="administrador" ${user.role === "administrador" ? "selected" : ""}>Administrador (Control Total)</option>
+            </select>
+          </div>
+          <div class="flex justify-between mt-4">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Actualizar Rol</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitUserRole(e, userId) {
+      e.preventDefault();
+      requirePermission("MANAGE_USERS");
+      const user = DB.users.find(u => u.id === userId);
+      user.role = document.getElementById("modal-user-role").value;
+      closeModal();
+      renderCurrentModule();
+      showToast(`Rol de ${user.name} actualizado a ${ROLE_PERMISSIONS[user.role].label}.`, "success");
+    }
+
+    function toggleUserActive(userId) {
+      requirePermission("MANAGE_USERS");
+      const me = getCurrentUser();
+      if (userId === me.id) {
+        showToast("No puedes suspender tu propia cuenta de administrador.", "error");
+        return;
+      }
+      const user = DB.users.find(u => u.id === userId);
+      user.active = !user.active;
+      renderCurrentModule();
+      showToast(`Cuenta de ${user.name} ${user.active ? "activada" : "suspendida"}.`, "success");
+    }
+
+    function openCreateUserModal() {
+      requirePermission("MANAGE_USERS");
+      openModal("Registrar Nuevo Usuario", `
+        <form onsubmit="submitCreateUser(event)">
+          <div class="form-group">
+            <label class="form-label">Nombre Completo</label>
+            <input type="text" id="new-user-name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Correo Electrónico</label>
+            <input type="email" id="new-user-email" class="form-control" required />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Contraseña</label>
+              <input type="text" id="new-user-pass" class="form-control" value="koma2026" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Rol</label>
+              <select id="new-user-role" class="form-control">
+                <option value="usuario">Usuario</option>
+                <option value="superusuario">Super Usuario</option>
+                <option value="administrador">Administrador</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-between mt-4">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Crear Cuenta</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitCreateUser(e) {
+      e.preventDefault();
+      requirePermission("MANAGE_USERS");
+      const email = document.getElementById("new-user-email").value.trim().toLowerCase();
+      if (DB.users.some(u => u.email.toLowerCase() === email)) {
+        showToast("Ya existe un usuario con ese correo electrónico.", "error");
+        return;
+      }
+      const newId = "USR-" + String(DB.users.length + 1).padStart(3, "0");
+      DB.users.push({
+        id: newId,
+        name: document.getElementById("new-user-name").value.trim(),
+        email,
+        password: document.getElementById("new-user-pass").value,
+        role: document.getElementById("new-user-role").value,
+        active: true,
+        phone: "+52 55 0000 0000",
+        address: "Dirección pendiente de registro",
+        wishlist: []
+      });
+      closeModal();
+      renderCurrentModule();
+      showToast("Usuario creado exitosamente.", "success");
+    }
+
+    /* ==========================================================================
+       8. HELPERS DE UI (BADGES, MODALES, TOASTS, SEGURIDAD XSS)
+       ========================================================================== */
+    function getOrderStatusBadge(status) {
+      const map = {
+        "Pendiente": "badge-neutral",
+        "Procesando": "badge-info",
+        "En camino": "badge-warning",
+        "Entregado": "badge-success",
+        "Devuelto": "badge-danger"
+      };
+      return `<span class="badge ${map[status] || 'badge-neutral'}">${status}</span>`;
+    }
+
+    function getCatalogStatusBadge(status) {
+      const map = {
+        "Disponible": "badge-success",
+        "Agotado": "badge-danger",
+        "Preventa": "badge-purple"
+      };
+      return `<span class="badge ${map[status] || 'badge-neutral'}">${status}</span>`;
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = bodyHtml;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.add("hidden");
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === "modal-backdrop") closeModal();
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3400);
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== "string") return str;
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
